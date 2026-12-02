@@ -1,0 +1,42 @@
+{
+  "name": "blockchainiq-ai-sdk-tool",
+  "version": "0.1.0",
+  "description": "Vercel AI SDK tool for the Blockchain IQ x402 market brief, with a 402 payment guard (pinned chain, token, recipient, price cap, one payment attempt, no keys held).",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./guard": "./src/guard.js",
+    "./viem-signer": "./src/viem-signer.js"
+  },
+  "files": [
+    "src",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "ai": ">=5",
+    "zod": ">=3",
+    "@x402/evm": ">=2",
+    "viem": ">=2"
+  },
+  "devDependencies": {
+    "@x402/evm": "^2.33.0",
+    "ai": "^5.0.0",
+    "viem": "^2.58.8",
+    "zod": "^3.25.0"
+  },
+  "peerDependenciesMeta": {
+    "@x402/evm": {
+      "optional": true
+    },
+    "viem": {
+      "optional": true
+    }
+  }
+}
