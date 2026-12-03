@@ -5,6 +5,9 @@ import { createGuardedClient } from './client.js';
 export { createGuardedClient } from './client.js';
 export * from './guard.js';
 
+// event-risk is priced at $0.05; the client-wide default cap ($0.01) would always refuse it.
+const EVENT_RISK_MAX_ATOMIC = 50_000;
+
 const NOTE = 'Market data and analysis from Blockchain IQ, not investment advice.';
 
 /**
@@ -43,7 +46,7 @@ export function blockchainIqTools(options = {}) {
         minImportance: z.number().int().min(1).max(3).default(1),
       }),
       execute: wrap(async ({ days, minImportance }) =>
-        client.paid(`/api/x402/v1/event-risk?days=${days}&minImportance=${minImportance}`)),
+        client.paid(`/api/x402/v1/event-risk?days=${days}&minImportance=${minImportance}`, { maxAmountAtomic: EVENT_RISK_MAX_ATOMIC })),
     }),
   };
 }

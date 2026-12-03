@@ -112,3 +112,31 @@ test('tools: no signer means a clear failure result, not a payment', async () =>
   assert.match(out.error, /no signer/);
   server.close();
 });
+
+test('event-risk ($0.05) is payable with the default client: its tool passes its own cap', async () => {
+  const { blockchainIqTools } = await import('../src/index.js');
+  const { server, origin } = await mock((req, res) => {
+    if (!req.headers['payment-signature']) {
+      res.writeHead(402, { 'payment-required': enc(challenge([{ ...good, amount: '50000' }], `${origin}${req.url}`)) });
+      return res.end('{}');
+    }
+    res.writeHead(200, { 'content-type': 'application/json', 'payment-response': enc({ success: true, transaction: '0xdef', network: BASE_CAIP2 }) });
+    res.end(JSON.stringify({ events: [] }));
+  });
+  let signed = 0;
+  const client = createGuardedClient({ origin, signer: async () => { signed += 1; return { signature: '0xdead' }; } });
+  const tools = blockchainIqTools({ client });
+  const r = await tools.blockchainIqEventRisk.execute({ days: 7, minImportance: 1 }, { toolCallId: 't', messages: [] });
+  assert.equal(r.ok, true);
+  assert.equal(signed, 1);
+  // a price over its own cap is still refused
+  const { server: s2, origin: o2 } = await mock((req, res) => {
+    res.writeHead(402, { 'payment-required': enc(challenge([{ ...good, amount: '50001' }], `${o2}${req.url}`)) });
+    res.end('{}');
+  });
+  const c2 = createGuardedClient({ origin: o2, signer: async () => { signed += 1; return {}; } });
+  const r2 = await blockchainIqTools({ client: c2 }).blockchainIqEventRisk.execute({ days: 7, minImportance: 1 }, { toolCallId: 't', messages: [] });
+  assert.equal(r2.ok, false);
+  assert.equal(signed, 1);
+  server.close(); s2.close();
+});

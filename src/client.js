@@ -35,7 +35,7 @@ export function createGuardedClient({
     },
 
     /** Paid GET. Pays at most once, only after the guard approves the challenge. */
-    async paid(path) {
+    async paid(path, { maxAmountAtomic: callMax = maxAmountAtomic } = {}) {
       const url = assertPayableUrl(new URL(path, origin).toString(), origin);
       const first = await get(url);
       if (first.status !== 402) {
@@ -46,7 +46,7 @@ export function createGuardedClient({
       if (payments >= maxPayments) throw new Error('guard: payment limit reached for this client');
 
       const challenge = decodePaymentRequired(first.headers.get('payment-required'));
-      const requirements = selectRequirement(challenge, { url, maxAmountAtomic });
+      const requirements = selectRequirement(challenge, { url, maxAmountAtomic: callMax });
       if (spent + BigInt(requirements.amount) > BigInt(sessionBudgetAtomic)) {
         throw new Error('guard: session budget exceeded');
       }
