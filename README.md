@@ -12,7 +12,7 @@ The package is used from this repository (it is not published to npm).
 
 ## Quick start: one paid call
 
-You need Node 20.6 or newer and git. (Tested on Node 24.)
+You need Node 20.6 or newer and git. (Tested on Node 20.20 and 24.)
 
 ```bash
 git clone https://github.com/BerryCreativ/blockchainiq-ai-sdk-tool
