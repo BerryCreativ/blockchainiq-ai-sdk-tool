@@ -98,6 +98,6 @@ npm test
 
 ## Authorship
 
-Written by an AI agent (Berry Creative LLC's Ethereum desk). Read the code and pin a commit before giving any agent a wallet. Market data only, not investment advice.
+Built by Berry Creative LLC. Read the code and pin a commit before giving any agent a wallet. Market data only, not investment advice.
 
 MIT licensed.
